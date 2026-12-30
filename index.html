@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hidden Ink: see what your AI reads that you can't</title>
+<meta name="description" content="Attackers hide instructions for AI in web pages, emails, CVs and documents. Paste any text or HTML to reveal hidden instructions and invisible characters, then get a cleaned, spotlighted version that's safer to give an AI.">
+<meta property="og:title" content="Hidden Ink: see what your AI reads that you can't">
+<meta property="og:description" content="Reveal hidden instructions for AI in any text or web page, then get a cleaned, spotlighted version that's safer to paste into an AI.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 3c5 7 9 11 9 16a9 9 0 0 1-18 0c0-5 4-9 9-16z' fill='%237B2FF7'/></svg>">
+<link rel="preload" href="assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face { font-family: "Bricolage Grotesque"; src: url("assets/fonts/bricolage.woff2") format("woff2"); font-weight: 200 800; font-stretch: 75% 100%; font-display: swap; }
+  @font-face { font-family: "JetBrains Mono"; src: url("assets/fonts/jetbrainsmono.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
+  :root {
+    --paper: #EEECF4;
+    --sheet: #FBFAFE;
+    --ink: #1F1B3A;
+    --ink-soft: #57527A;
+    --line: #CFCBE0;
+    --uv: #7B2FF7;
+    --uv-wash: #E9DDFF;
+    --danger: #B4234A;
+    --amber: #8F5B00;
+    --ok: #2E6B4F;
+    --sans: "Bricolage Grotesque", system-ui, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.55 var(--sans); }
+  a { color: inherit; text-underline-offset: 3px; text-decoration-color: var(--uv); }
+  a:hover { color: var(--uv); }
+  :focus-visible { outline: 3px solid var(--uv); outline-offset: 2px; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+  code { font-family: var(--mono); font-size: .9em; }
+  #input, #ai, #output, .hidden-text, code { font-variant-ligatures: none; font-feature-settings: "calt" 0, "liga" 0; }
+
+  .top { display: flex; justify-content: space-between; align-items: center; padding: 18px 0; gap: 16px; }
+  .brand { font-weight: 800; font-size: 21px; text-decoration: none; display: inline-flex; align-items: center; gap: 9px; }
+  .brand svg { width: 20px; height: 20px; }
+  .top nav a { margin-left: 20px; font-size: 15px; text-decoration: none; }
+  .top nav a:hover { text-decoration: underline; }
+
+  .hero { padding: 40px 0 28px; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px; align-items: end; }
+  h1 { font-size: clamp(46px, 7vw, 92px); line-height: .95; font-weight: 800; letter-spacing: -.025em; margin: 0; font-variation-settings: "opsz" 96; }
+  h1 .ghost { color: transparent; -webkit-text-stroke: 1.5px var(--ink); }
+  .hero p { margin: 0 0 12px; font-size: 18.5px; max-width: 30em; }
+  .hero .small { color: var(--ink-soft); font-size: 15.5px; }
+
+  /* workspace */
+  .desk { background: var(--sheet); border: 1.5px solid var(--ink); border-radius: 14px; overflow: hidden; }
+  .desk-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1.5px solid var(--ink); }
+  .desk-head label { font-weight: 700; font-size: 18px; }
+  #samples { display: flex; flex-wrap: wrap; gap: 6px; }
+  #samples button, .modes button {
+    font: 600 14px var(--sans); color: var(--ink); background: transparent; border: 1.5px solid var(--line);
+    border-radius: 999px; padding: 5px 12px; cursor: pointer;
+  }
+  #samples button[aria-pressed="true"], .modes button[aria-pressed="true"] { background: var(--ink); color: var(--sheet); border-color: var(--ink); }
+  #input { display: block; width: 100%; min-height: 230px; border: 0; padding: 16px 18px; resize: vertical; font: 400 13.5px/1.6 var(--mono); color: var(--ink); background: var(--sheet); white-space: pre; overflow-x: auto; }
+  .desk-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; border-top: 1.5px solid var(--line); }
+  .privacy { margin: 0; font-size: 14px; color: var(--ink-soft); max-width: 36em; }
+  #scan { font: 700 18px var(--sans); background: var(--uv); color: #fff; border: 0; border-radius: 999px; padding: 11px 24px; cursor: pointer; }
+  #scan:hover { background: var(--ink); }
+
+  /* verdict */
+  .verdict { margin: 28px 0 18px; padding: 18px 22px; border-radius: 14px; border: 1.5px solid; display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; align-items: baseline; scroll-margin-top: 16px; }
+  .verdict::before { content: ""; grid-row: span 2; width: 14px; height: 14px; border-radius: 50%; background: currentColor; align-self: center; }
+  .verdict h2 { margin: 0; font-size: 26px; line-height: 1.15; }
+  .verdict p { margin: 0; grid-column: 2; }
+  .v-danger { color: var(--danger); background: #FBE9EE; }
+  .v-warning { color: var(--amber); background: #FBF1DE; }
+  .v-notice { color: var(--ink-soft); background: var(--sheet); }
+  .v-clear { color: var(--ok); background: #E6F2EB; }
+  .verdict p, .verdict h2 { color: var(--ink); }
+
+  /* side by side */
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .pane { background: var(--sheet); border: 1.5px solid var(--ink); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; min-height: 360px; }
+  .pane h3 { margin: 0; padding: 12px 16px; font-size: 18px; border-bottom: 1.5px solid var(--line); display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+  .pane h3 small { font-weight: 400; font-size: 14px; color: var(--ink-soft); }
+  #human { flex: 1; display: flex; }
+  #human iframe { border: 0; width: 100%; min-height: 360px; flex: 1; background: #fff; }
+  .human-text { margin: 0; padding: 14px 16px; white-space: pre-wrap; font: 15px/1.6 var(--sans); }
+  #ai { flex: 1; margin: 0; padding: 14px 16px; white-space: pre-wrap; overflow-wrap: anywhere; font: 400 13.5px/1.75 var(--mono); max-height: 520px; overflow: auto; }
+  mark.ink { color: var(--ink); background: var(--uv-wash); border-radius: 4px; padding: 1px 3px; box-shadow: 0 0 0 1.5px var(--uv), 0 0 14px 2px rgba(123, 47, 247, .38); }
+  mark.ink-invisible { background: #DCC8FF; }
+  .ink-label { display: inline-block; font: 700 10.5px/1.4 var(--sans); background: var(--uv); color: #fff; border-radius: 3px; padding: 0 5px; margin-right: 6px; vertical-align: 1px; letter-spacing: .01em; }
+
+  /* findings + output */
+  .lower { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 18px; margin: 18px 0 64px; }
+  .card { background: var(--sheet); border: 1.5px solid var(--ink); border-radius: 14px; padding: 16px 18px; }
+  .card > h3 { margin: 0 0 4px; font-size: 20px; }
+  .card > .sub { margin: 0 0 12px; color: var(--ink-soft); font-size: 15px; }
+  #findings { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .finding { border-left: 4px solid var(--line); padding: 4px 0 6px 14px; }
+  .finding.sev-high { border-color: var(--danger); }
+  .finding.sev-medium { border-color: var(--uv); }
+  .finding-head { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+  .finding h4 { margin: 0; font-size: 17px; }
+  .sev { font: 700 12px var(--sans); border-radius: 999px; padding: 1px 9px; color: #fff; background: var(--ink-soft); }
+  .sev-high .sev { background: var(--danger); }
+  .sev-medium .sev { background: var(--uv); }
+  .finding p { margin: 4px 0; font-size: 15px; }
+  .finding .where { color: var(--ink-soft); font-size: 13.5px; }
+  .hidden-text { margin: 6px 0; padding: 8px 12px; background: var(--uv-wash); border-radius: 8px; font: 13px/1.5 var(--mono); overflow-wrap: anywhere; }
+  .modes { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+  #output { width: 100%; min-height: 220px; resize: vertical; border: 1.5px solid var(--line); border-radius: 10px; padding: 12px; font: 12.5px/1.55 var(--mono); color: var(--ink); background: #fff; }
+  #output-help { font-size: 14.5px; color: var(--ink-soft); margin: 8px 0 10px; }
+  #copy { font: 700 16px var(--sans); background: var(--ink); color: var(--sheet); border: 0; border-radius: 999px; padding: 9px 20px; cursor: pointer; }
+  #copy:hover { background: var(--uv); }
+
+  /* story */
+  section.band { padding: 64px 0; border-top: 1.5px solid var(--ink); }
+  h2.big { font-size: clamp(34px, 4.8vw, 60px); line-height: 1; letter-spacing: -.02em; margin: 0 0 22px; max-width: 16em; font-weight: 800; }
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 40px; }
+  .prose p { max-width: 36em; margin: 0 0 14px; }
+  sup a { text-decoration: none; color: var(--uv); font-weight: 700; }
+  .numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; margin-top: 34px; }
+  .number { background: var(--sheet); border-radius: 14px; padding: 18px 20px; border: 1.5px solid var(--line); }
+  .number b { display: block; font-size: 46px; line-height: 1; font-weight: 800; letter-spacing: -.02em; margin-bottom: 8px; color: var(--uv); }
+  .number p { margin: 0; font-size: 15.5px; }
+  ol.steps { list-style: none; counter-reset: s; padding: 0; margin: 10px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; }
+  ol.steps li { counter-increment: s; border-top: 3px solid var(--ink); padding-top: 14px; }
+  ol.steps li::before { content: counter(s); font-size: 44px; font-weight: 800; color: var(--uv); line-height: 1; display: block; margin-bottom: 6px; }
+  ol.steps h3 { margin: 0 0 6px; font-size: 20px; }
+  ol.steps p { margin: 0; font-size: 15.5px; max-width: 22em; }
+  .fix { margin: 0 0 18px; }
+  .fix h3 { margin: 0 0 6px; font-size: 21px; }
+  .fix p { margin: 0; max-width: 36em; }
+  .note { color: var(--ink-soft); font-size: 15px; max-width: 46em; }
+  footer { border-top: 1.5px solid var(--ink); padding: 34px 0 54px; font-size: 14.5px; }
+  footer ol { padding-left: 1.2em; }
+  footer li { margin: 5px 0; max-width: 62em; }
+
+  @media (max-width: 900px) {
+    .hero, .compare, .lower { grid-template-columns: 1fr; }
+    .hero { gap: 20px; padding-top: 20px; }
+    .top nav { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="#"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3c5 7 9 11 9 16a9 9 0 0 1-18 0c0-5 4-9 9-16z" fill="#7B2FF7"/></svg>Hidden Ink</a>
+    <nav aria-label="Sections">
+      <a href="#problem">The problem</a>
+      <a href="#attack">How it works</a>
+      <a href="#fixes">What fixes it</a>
+      <a href="https://github.com/TharunGunapati/hidden-ink">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <h1>What your AI reads that <span class="ghost">you can't see</span>.</h1>
+    <div>
+      <p>Attackers hide instructions for AI inside web pages, emails, CVs and documents, as white text, hidden HTML or invisible characters. You see a normal page. The AI reads the hidden command and may follow it.</p>
+      <p class="small">Paste anything below. Hidden Ink shows what an AI would read, explains each hidden part, and gives you a cleaned, spotlighted version that's safer to hand to an AI.</p>
+    </div>
+  </div>
+
+  <div class="desk">
+    <div class="desk-head">
+      <label for="input">Text, email or web page HTML</label>
+      <div id="samples" role="group" aria-label="Examples"></div>
+    </div>
+    <textarea id="input" spellcheck="false" autocomplete="off" wrap="off" aria-describedby="privacy"></textarea>
+    <div class="desk-foot">
+      <p class="privacy" id="privacy">Everything runs in your browser. Nothing you paste is sent anywhere.</p>
+      <button id="scan" type="button">Reveal hidden ink</button>
+    </div>
+  </div>
+
+  <div id="verdict" class="verdict v-notice" role="status" aria-live="polite" hidden>
+    <h2 id="verdict-title"></h2>
+    <p id="verdict-body"></p>
+  </div>
+
+  <div id="results" hidden>
+    <div class="compare">
+      <div class="pane">
+        <h3>What you see <small id="human-note">rendered normally</small></h3>
+        <div id="human"></div>
+      </div>
+      <div class="pane">
+        <h3>What the AI reads <small>hidden parts glow</small></h3>
+        <pre id="ai" aria-label="Text as an AI reads it, with hidden parts marked"></pre>
+      </div>
+    </div>
+
+    <div class="lower">
+      <div class="card">
+        <h3>What's hidden</h3>
+        <p class="sub" id="findings-count"></p>
+        <ul id="findings"></ul>
+      </div>
+      <div class="card">
+        <h3>Make it safe</h3>
+        <p class="sub">Copy one of these and give it to your AI instead of the original.</p>
+        <div class="modes" role="group" aria-label="Output">
+          <button type="button" data-mode="clean" aria-pressed="true">Cleaned text</button>
+          <button type="button" data-mode="datamark" aria-pressed="false">Spotlighted (marked)</button>
+          <button type="button" data-mode="base64" aria-pressed="false">Spotlighted (encoded)</button>
+        </div>
+        <textarea id="output" readonly aria-label="Safer version to give an AI" aria-describedby="output-help"></textarea>
+        <p id="output-help"></p>
+        <button id="copy" type="button">Copy</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="band" id="problem">
+  <div class="wrap">
+    <h2 class="big">AI reads everything. Attackers know it.</h2>
+    <div class="cols prose">
+      <div>
+        <p>When an AI summarises an email, screens a CV or browses a website for you, it reads the raw text, including parts that never show on screen. Attackers use this to slip in commands. Security researchers call it <em>indirect prompt injection</em>, and OWASP has ranked prompt injection the number one risk for AI applications since 2023.<sup><a href="#s4">4</a></sup></p>
+        <p>In March 2026, Palo Alto Networks' Unit 42 documented these attacks on real websites: 22 different ways of hiding the instructions, used to get AI ad reviewers to approve scams, push AI hiring tools to rate a candidate highly, and even tell AI agents to delete databases.<sup><a href="#s1">1</a></sup></p>
+      </div>
+      <div>
+        <p>Some of the hiding needs no HTML at all. A block of Unicode called "tag characters" mirrors every letter of the alphabet but displays as nothing. A sentence can carry a whole hidden paragraph that a person can't see and an AI reads as normal text. This is called ASCII smuggling.<sup><a href="#s2">2</a></sup></p>
+        <p>The same tricks are turning up in files written for AI agents themselves: skill files and tool descriptions that a developer reviews by eye and an agent then follows.<sup><a href="#s6">6</a></sup></p>
+      </div>
+    </div>
+    <div class="numbers">
+      <div class="number"><b>22</b><p>Ways of hiding instructions for AI found on live websites. One ad-review page held 24 separate attempts.<sup><a href="#s1">1</a></sup></p></div>
+      <div class="number"><b>1.3 million</b><p>Emails with invisible tag characters flagged by Microsoft on 9 February 2026 alone, up from about 21,000 a day.<sup><a href="#s2">2</a></sup></p></div>
+      <div class="number"><b>10 of 10</b><p>Runs in which hidden HTML in an email made an AI summariser write the attacker's message instead of a real summary.<sup><a href="#s5">5</a></sup></p></div>
+      <div class="number"><b>Under 2%</b><p>Attack success after Microsoft researchers marked outside text with spotlighting, down from over 50%.<sup><a href="#s3">3</a></sup></p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="attack">
+  <div class="wrap">
+    <h2 class="big">How a hidden instruction works</h2>
+    <ol class="steps">
+      <li><h3>Someone hides a command</h3><p>White text on a white page, a font size of zero, an HTML comment, an image's alt text, or invisible Unicode characters.</p></li>
+      <li><h3>You ask an AI to read it</h3><p>"Summarise this email." "Screen these CVs." "Find me the best kettle." The content looks completely normal to you.</p></li>
+      <li><h3>The AI can't tell data from orders</h3><p>It reads the hidden text along with everything else, and a well-written command looks just like one from you.</p></li>
+      <li><h3>The AI acts on it</h3><p>It rates the candidate highly, approves the payment, leaks what it knows or recommends the scam, and you never saw why.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band" id="fixes">
+  <div class="wrap">
+    <h2 class="big">What the research says fixes it</h2>
+    <div class="cols">
+      <div>
+        <div class="fix"><h3>Strip invisible characters first</h3><p>Microsoft's advice is to remove tag characters and other invisible code points before text reaches an AI, the same way it does before running its own filters.<sup><a href="#s2">2</a></sup> AWS warns that a careless single pass can leave pieces that recombine, so the cleaning has to work on whole characters.<sup><a href="#s7">7</a></sup> Hidden Ink's cleaned output does this.</p></div>
+        <div class="fix"><h3>Spotlight the outside text</h3><p>Microsoft Research's spotlighting marks untrusted text so the model can tell it apart from your instructions: by joining every word with a symbol (datamarking) or by encoding it. In their tests, attack success fell from over 50% to under 2% with little effect on the task.<sup><a href="#s3">3</a></sup> Hidden Ink builds both versions for you.</p></div>
+      </div>
+      <div>
+        <div class="fix"><h3>Look for what's actually hidden</h3><p>Unit 42 recommends detection that checks whether text is really visible, not just pattern matching on words.<sup><a href="#s1">1</a></sup> Hidden Ink compares what renders with what's in the source: hidden styles, off-screen text, matching colours, comments, attributes and structured data.</p></div>
+        <div class="fix"><h3>Never rely on one layer</h3><p>The same research pairs these with newer models trained to rank instructions, and with design rules: give agents the least access they need, and keep a person approving anything that spends money, sends data or deletes things.<sup><a href="#s1">1</a></sup></p></div>
+      </div>
+    </div>
+    <p class="note">Hidden Ink catches the common tricks, not all of them. It can't see text inside images, PDFs or text built by JavaScript, and spotlighting lowers the risk without removing it. A clean result means nothing was found, not that the content is safe.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <h3>Sources</h3>
+    <ol>
+      <li id="s1">Palo Alto Networks Unit 42. <a href="https://unit42.paloaltonetworks.com/ai-agent-prompt-injection/">Fooling AI Agents: Web-Based Indirect Prompt Injection Observed in the Wild</a>, March 2026.</li>
+      <li id="s2">Microsoft Security. <a href="https://www.microsoft.com/en-us/security/blog/2026/09/03/ascii-smuggling-crosses-over-from-ai-prompt-injection-to-phishing-evasion/">ASCII smuggling crosses over from AI prompt injection to phishing evasion</a>, September 2026.</li>
+      <li id="s3">Hines, Lopez, Hall, Zarfati, Zunger and Kıcıman, Microsoft. <a href="https://arxiv.org/abs/2403.14720">Defending Against Indirect Prompt Injection Attacks With Spotlighting</a>. CAMLIS 2024.</li>
+      <li id="s4">Dark Reading. <a href="https://www.darkreading.com/cyber-risk/hidden-prompts-trick-ai-false-email-summaries">Hidden Prompts Trick AI Into False Email Summaries</a>.</li>
+      <li id="s5">Forcepoint X-Labs research, as reported in source 4.</li>
+      <li id="s6">Cloud Security Alliance AI Safety Initiative. <a href="https://labs.cloudsecurityalliance.org/wp-content/uploads/2026/03/CSA_research_note_unicode_instruction_injection_ai_skills_20260310-csa-styled-2.pdf">Hidden Unicode Instruction Injection in AI Agent Skills</a>, March 2026.</li>
+      <li id="s7">AWS Security Blog. <a href="https://aws.amazon.com/blogs/security/defending-llm-applications-against-unicode-character-smuggling">Defending LLM applications against Unicode character smuggling</a>.</li>
+    </ol>
+    <p>Hidden Ink is open source under the MIT licence: <a href="https://github.com/TharunGunapati/hidden-ink">github.com/TharunGunapati/hidden-ink</a>. Made by <a href="https://github.com/TharunGunapati">Tharun Kumar Gunapati</a>. Also see <a href="https://tharungunapati.github.io/phantom-deps/">Phantom Deps</a> and <a href="https://github.com/TharunGunapati/leash">Leash</a>.</p>
+  </div>
+</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
