@@ -111,6 +111,54 @@
   #copy { font: 700 16px var(--sans); background: var(--ink); color: var(--sheet); border: 0; border-radius: 999px; padding: 9px 20px; cursor: pointer; }
   #copy:hover { background: var(--uv); }
 
+
+  /* mode tabs */
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+  .tabs button { font: 700 16.5px var(--sans); color: var(--ink); background: transparent; border: 1.5px solid var(--ink); border-radius: 999px; padding: 10px 18px; cursor: pointer; }
+  .tabs button[aria-selected="true"] { background: var(--ink); color: var(--sheet); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips button { font: 600 14px var(--sans); color: var(--ink); background: transparent; border: 1.5px solid var(--line); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+  .chips button[aria-pressed="true"] { background: var(--ink); color: var(--sheet); border-color: var(--ink); }
+  #s-input { display: block; width: 100%; min-height: 230px; border: 0; padding: 16px 18px; resize: vertical; font: 400 15px/1.6 var(--sans); color: var(--ink); background: var(--sheet); }
+  #s-desk.drop { box-shadow: 0 0 0 3px var(--uv), 0 0 24px rgba(123,47,247,.35); }
+  .foot-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .upload { font: 700 15px var(--sans); border: 1.5px dashed var(--uv); color: var(--uv); border-radius: 999px; padding: 8px 16px; cursor: pointer; }
+  .upload:focus-within { outline: 3px solid var(--uv); outline-offset: 2px; }
+  .upload input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  button.primary { font: 700 18px var(--sans); background: var(--uv); color: #fff; border: 0; border-radius: 999px; padding: 11px 24px; cursor: pointer; }
+  button.primary:hover { background: var(--ink); }
+  button.dark { font: 700 16px var(--sans); background: var(--ink); color: var(--sheet); border: 0; border-radius: 999px; padding: 9px 20px; cursor: pointer; }
+  button.ghost { font: 700 16px var(--sans); background: transparent; color: var(--ink); border: 1.5px solid var(--ink); border-radius: 999px; padding: 8px 18px; cursor: pointer; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; padding: 0 16px 16px; }
+  #s-marked { flex: 1; margin: 0; padding: 14px 16px; white-space: pre-wrap; overflow-wrap: anywhere; font: 400 15px/1.7 var(--sans); max-height: 520px; overflow: auto; }
+  #s-clean { margin: 0 16px; width: calc(100% - 32px); min-height: 260px; flex: 1; resize: vertical; border: 1.5px solid var(--line); border-radius: 10px; padding: 12px; font: 14.5px/1.6 var(--sans); color: var(--ink); background: #fff; }
+  .opts { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 12px 16px; font-size: 14.5px; }
+  .opts input { accent-color: var(--uv); margin-right: 5px; }
+  .small-note { font-size: 13.5px; padding: 0 16px; }
+  mark.m { color: var(--ink); border-radius: 4px; padding: 0 2px; }
+  .m-file-hidden { background: var(--uv-wash); box-shadow: 0 0 0 1.5px var(--uv), 0 0 14px 2px rgba(123,47,247,.38); }
+  .m-invisible { background: #DCC8FF; box-shadow: 0 0 0 1.5px var(--uv); }
+  .m-space { background: #EFE6FF; color: var(--uv) !important; font-weight: 700; }
+  .m-tracking, .m-leftover { background: #FBE1E8; box-shadow: inset 0 -2px 0 var(--danger); }
+  .m-placeholder { background: #FFE9B8; box-shadow: inset 0 -2px 0 var(--amber); }
+  .m-markdown { background: #E7E5EF; box-shadow: inset 0 -2px 0 #8B86A8; }
+  .m-style { background: transparent; text-decoration: underline wavy #C79A00; text-underline-offset: 4px; }
+  .legend { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; padding: 10px 16px 14px; border-top: 1.5px solid var(--line); font-size: 13.5px; color: var(--ink-soft); }
+  .legend i { display: inline-block; width: 18px; height: 12px; margin-right: 6px; vertical-align: -1px; }
+  .legend i.m-style { text-decoration: none; border-bottom: 3px dotted #C79A00; height: 9px; }
+  .s-card { margin: 18px 0 64px; }
+  h4.group { margin: 16px 0 8px; font-size: 15px; color: var(--ink-soft); }
+  h4.group:first-child { margin-top: 4px; }
+  .findings-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .grp-fix { border-color: var(--danger) !important; }
+  .grp-fix .sev { background: var(--danger) !important; }
+  .grp-worth { border-color: var(--uv) !important; }
+  .grp-worth .sev { background: var(--uv) !important; }
+  .grp-style { border-color: #C79A00 !important; }
+  .grp-style .sev { background: #9A7600 !important; }
+  .grp-info .sev { background: var(--ink-soft) !important; }
+  .steps-5 { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)) !important; }
+
   /* story */
   section.band { padding: 64px 0; border-top: 1.5px solid var(--ink); }
   h2.big { font-size: clamp(34px, 4.8vw, 60px); line-height: 1; letter-spacing: -.02em; margin: 0 0 22px; max-width: 16em; font-weight: 800; }
@@ -149,6 +197,7 @@
     <nav aria-label="Sections">
       <a href="#problem">The problem</a>
       <a href="#attack">How it works</a>
+      <a href="#spotted">How AI text gets spotted</a>
       <a href="#fixes">What fixes it</a>
       <a href="https://github.com/TharunGunapati/hidden-ink">GitHub</a>
     </nav>
@@ -158,10 +207,16 @@
     <h1>What your AI reads that <span class="ghost">you can't see</span>.</h1>
     <div>
       <p>Attackers hide instructions for AI inside web pages, emails, CVs and documents, as white text, hidden HTML or invisible characters. You see a normal page. The AI reads the hidden command and may follow it.</p>
-      <p class="small">Paste anything below. Hidden Ink shows what an AI would read, explains each hidden part, and gives you a cleaned, spotlighted version that's safer to hand to an AI.</p>
+      <p class="small">Paste anything below to see what an AI would read. Or switch to the second check: paste the CV, cover letter or email an AI wrote for you, and see what gives it away before you send it.</p>
     </div>
   </div>
 
+  <div class="tabs" role="tablist" aria-label="Choose a check">
+    <button type="button" role="tab" id="tab-read" aria-controls="mode-read" aria-selected="true">Check content before an AI reads it</button>
+    <button type="button" role="tab" id="tab-send" aria-controls="mode-send" aria-selected="false">Check my CV, letter or email before I send it</button>
+  </div>
+
+  <div id="mode-read" role="tabpanel" aria-labelledby="tab-read">
   <div class="desk">
     <div class="desk-head">
       <label for="input">Text, email or web page HTML</label>
@@ -211,6 +266,57 @@
       </div>
     </div>
   </div>
+
+  </div><!-- /mode-read -->
+
+  <div id="mode-send" role="tabpanel" aria-labelledby="tab-send" hidden>
+    <div class="desk" id="s-desk">
+      <div class="desk-head">
+        <label for="s-input">Text you got from ChatGPT, Claude, Gemini or Copilot</label>
+        <div id="s-samples" class="chips" role="group" aria-label="Examples"></div>
+      </div>
+      <textarea id="s-input" spellcheck="false" autocomplete="off" aria-describedby="s-privacy"></textarea>
+      <div class="desk-foot">
+        <div class="foot-left">
+          <label class="upload">Upload a CV or letter<input id="s-file" type="file" accept=".pdf,.docx,.txt,.md,.html,.htm,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"></label>
+          <p class="privacy" id="s-privacy">PDF, Word or text. Read in your browser, never uploaded. You can also drop a file here.</p>
+        </div>
+        <button id="s-check" type="button" class="primary">Check before sending</button>
+      </div>
+    </div>
+
+    <div id="s-verdict" class="verdict v-notice" role="status" aria-live="polite" hidden>
+      <h2 id="s-verdict-title"></h2>
+      <p id="s-verdict-body"></p>
+    </div>
+
+    <div id="s-results" hidden>
+      <div class="compare">
+        <div class="pane">
+          <h3>Your text, with problems marked <small id="s-source"></small></h3>
+          <pre id="s-marked" aria-label="Your text with problems marked"></pre>
+          <ul id="s-legend" class="legend" aria-label="Key"></ul>
+        </div>
+        <div class="pane">
+          <h3>Clean copy <small>ready to paste</small></h3>
+          <div class="opts">
+            <label><input type="checkbox" data-opt="chatbotLines"> Remove chatbot lines</label>
+            <label><input type="checkbox" data-opt="markdown"> Remove ** and # symbols</label>
+            <label><input type="checkbox" data-opt="tracking"> Remove AI link tags</label>
+            <label><input type="checkbox" data-opt="citations"> Remove citation codes</label>
+            <label><input type="checkbox" data-opt="plainPunctuation"> Plain keyboard punctuation (— “ ” …)</label>
+          </div>
+          <textarea id="s-clean" readonly aria-label="Clean copy"></textarea>
+          <p class="note small-note">Invisible characters and unusual spaces are always fixed. Placeholders like [Company Name] are kept so you can fill them in. Hidden text in files is left out.</p>
+          <div class="row"><button id="s-copy" type="button" class="dark">Copy clean text</button><button id="s-download" type="button" class="ghost">Download .txt</button></div>
+        </div>
+      </div>
+      <div class="card s-card">
+        <h3>What we found</h3>
+        <div id="s-findings"></div>
+      </div>
+    </div>
+  </div><!-- /mode-send -->
 </div>
 
 <section class="band" id="problem">
@@ -247,6 +353,22 @@
   </div>
 </section>
 
+
+<section class="band" id="spotted">
+  <div class="wrap">
+    <h2 class="big">How employers and websites spot AI-written text</h2>
+    <p class="note" style="margin:-6px 0 26px">Using AI to help with a CV or email is normal. Here's what actually gives it away, from the most reliable sign to the least.</p>
+    <ol class="steps steps-5">
+      <li><h3>Leftovers and tags</h3><p>"Certainly! Here's…", [Company Name], stray ** symbols, citation codes, and links ending in ?utm_source=chatgpt.com, which ChatGPT adds to links it gives you.<sup><a href="#s9">9</a></sup> These are certain giveaways, and the easiest to fix.</p></li>
+      <li><h3>Hidden text in CVs</h3><p>White or tiny text aimed at AI screeners gets found. One UK recruiter spotted it just by turning all the text black, and some recruiters reject these applications automatically.<sup><a href="#s11">11</a></sup></p></li>
+      <li><h3>Unusual characters</h3><p>Some ChatGPT models put narrow no-break spaces in their answers.<sup><a href="#s8">8</a></sup> They look like normal spaces, and they're a hint, not proof: they're one find-and-replace away from gone.</p></li>
+      <li><h3>Stock phrases</h3><p>"Proven track record", "I am excited to apply", "fast-paced environment". People who read many applications notice when every one sounds the same. Specific examples beat any detector.</p></li>
+      <li><h3>AI detectors</h3><p>The least reliable. In a Stanford study, detectors were near-perfect on essays by US students but flagged 61% of essays by non-native English speakers as AI.<sup><a href="#s10">10</a></sup> No tool, including this one, can prove who wrote something.</p></li>
+    </ol>
+    <p class="note" style="margin-top:24px">Most companies already use AI somewhere in hiring: one survey found 82% used it to review CVs.<sup><a href="#s12">12</a></sup> The safest approach is honest: let AI help with the draft, then make it yours with real details, and never hide instructions in a CV.</p>
+  </div>
+</section>
+
 <section class="band" id="fixes">
   <div class="wrap">
     <h2 class="big">What the research says fixes it</h2>
@@ -275,8 +397,13 @@
       <li id="s5">Forcepoint X-Labs research, as reported in source 4.</li>
       <li id="s6">Cloud Security Alliance AI Safety Initiative. <a href="https://labs.cloudsecurityalliance.org/wp-content/uploads/2026/03/CSA_research_note_unicode_instruction_injection_ai_skills_20260310-csa-styled-2.pdf">Hidden Unicode Instruction Injection in AI Agent Skills</a>, March 2026.</li>
       <li id="s7">AWS Security Blog. <a href="https://aws.amazon.com/blogs/security/defending-llm-applications-against-unicode-character-smuggling">Defending LLM applications against Unicode character smuggling</a>.</li>
+      <li id="s8">OpenAI Developer Community. <a href="https://community.openai.com/t/gpt-5-non-reasoning-outputs-u-202f-narrow-no-break-space-instead-of-normal-spaces-breaks-text-rendering-on-macos-apps/1362321">GPT-5 outputs U+202F (narrow no-break space) instead of normal spaces</a>; first reported by Rumi for o3 and o4-mini in April 2025.</li>
+      <li id="s9">Tom's Guide. <a href="https://www.tomsguide.com/ai/chatgpt/chatgpt-is-quietly-tagging-the-links-you-share-heres-how-to-stop-it">ChatGPT is quietly tagging the links you share</a>.</li>
+      <li id="s10">Stanford HAI. <a href="https://hai.stanford.edu/news/ai-detectors-biased-against-non-native-english-writers">AI-Detectors Biased Against Non-Native English Writers</a>, 2023 (Liang, Zou et al.).</li>
+      <li id="s11">The New York Times, via The Star. <a href="https://www.thestar.com.my/tech/tech-news/2025/10/09/recruiters-use-ai-to-scan-resumes-applicants-are-trying-to-trick-it">Recruiters use AI to scan resumes. Applicants are trying to trick it</a>, October 2025.</li>
+      <li id="s12">Entrepreneur, citing a Resume Builder survey. <a href="https://www.entrepreneur.com/business-news/job-seekers-try-to-pass-ai-screening-with-white-text-prompts/498109">Recruiters say hiding AI-friendly white text in your resume doesn't work</a>, October 2025.</li>
     </ol>
-    <p>Hidden Ink is open source under the MIT licence: <a href="https://github.com/TharunGunapati/hidden-ink">github.com/TharunGunapati/hidden-ink</a>. Made by <a href="https://github.com/TharunGunapati">Tharun Kumar Gunapati</a>. Also see <a href="https://tharungunapati.github.io/phantom-deps/">Phantom Deps</a> and <a href="https://github.com/TharunGunapati/leash">Leash</a>.</p>
+    <p>PDF reading by <a href="https://mozilla.github.io/pdf.js/">PDF.js</a> (Apache 2.0) and Word reading with <a href="https://github.com/101arrowz/fflate">fflate</a> (MIT), both bundled so nothing leaves your browser. Hidden Ink is open source under the MIT licence: <a href="https://github.com/TharunGunapati/hidden-ink">github.com/TharunGunapati/hidden-ink</a>. Made by <a href="https://github.com/TharunGunapati">Tharun Kumar Gunapati</a>. Also see <a href="https://tharungunapati.github.io/phantom-deps/">Phantom Deps</a> and <a href="https://github.com/TharunGunapati/leash">Leash</a>.</p>
   </div>
 </footer>
 <script type="module" src="app.js"></script>

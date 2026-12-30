@@ -1,5 +1,6 @@
 import { scan, spotlightPrompt, looksLikeHTML } from "./core.js";
 import { SAMPLES } from "./samples.js";
+import { setupSend } from "./send.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const parseHTML = (html) => new DOMParser().parseFromString(html, "text/html");
@@ -141,4 +142,20 @@ function setup() {
   picker.querySelector('[data-sample="cv"]').setAttribute("aria-pressed", "true");
 }
 
+function setupTabs() {
+  const tabs = [["tab-read", "mode-read"], ["tab-send", "mode-send"]];
+  const show = (id) => {
+    for (const [t, panel] of tabs) {
+      const on = t === id;
+      document.getElementById(t).setAttribute("aria-selected", String(on));
+      document.getElementById(panel).hidden = !on;
+    }
+    history.replaceState(null, "", id === "tab-send" ? "#send" : location.pathname);
+  };
+  for (const [t] of tabs) document.getElementById(t).addEventListener("click", () => show(t));
+  if (location.hash === "#send") show("tab-send");
+}
+
 setup();
+setupSend();
+setupTabs();
